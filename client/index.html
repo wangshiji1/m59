@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>园区巡更数字可视化平台</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon"></div>
+        <h1>园区巡更数字可视化平台</h1>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="realtime">实时监控</button>
+        <button class="nav-tab" data-tab="tasks">任务分配</button>
+        <button class="nav-tab" data-tab="playback">轨迹回放</button>
+      </nav>
+      <div class="header-info">
+        <div class="time-display" id="currentTime"></div>
+        <div class="connection-status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">连接中...</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <aside class="sidebar left-sidebar">
+        <div class="tab-content" id="tab-realtime">
+          <div class="panel">
+            <h3>数据概览</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value" id="totalPersonnel">0</div>
+                <div class="stat-label">巡更人员总数</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value active" id="activePersonnel">0</div>
+                <div class="stat-label">在岗人数</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="todayCheckins">0</div>
+                <div class="stat-label">今日打卡</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value warning" id="pendingAnomalies">0</div>
+                <div class="stat-label">待处理异常</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>巡更人员列表</h3>
+            <div class="personnel-list" id="personnelList"></div>
+          </div>
+
+          <div class="panel">
+            <h3>巡逻路线</h3>
+            <div class="route-list" id="routeList"></div>
+          </div>
+        </div>
+
+        <div class="tab-content hidden" id="tab-tasks">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>智能任务分配</h3>
+              <button class="btn-primary" id="btnRefreshTasks">重新分配</button>
+            </div>
+            <div class="task-list" id="taskList"></div>
+          </div>
+        </div>
+
+        <div class="tab-content hidden" id="tab-playback">
+          <div class="panel">
+            <h3>历史轨迹查询</h3>
+            <div class="filter-group">
+              <label>选择人员</label>
+              <select id="filterPersonnel">
+                <option value="">全部人员</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>选择日期</label>
+              <input type="date" id="filterDate">
+            </div>
+            <button class="btn-primary" id="btnQueryTracks">查询轨迹</button>
+            <div class="track-list" id="trackList"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div id="three-container"></div>
+        
+        <div class="controls">
+          <button class="control-btn" id="btnResetView">重置视角</button>
+          <button class="control-btn" id="btnToggleLabels">显示标签</button>
+          <button class="control-btn" id="btnToggleRoutes">显示路线</button>
+          <button class="control-btn" id="btnToggleTracks">显示轨迹</button>
+          <button class="control-btn" id="btnToggleCameras">显示摄像头</button>
+        </div>
+
+        <div class="playback-controls hidden" id="playbackControls">
+          <div class="playback-info">
+            <span id="playbackTitle">轨迹回放</span>
+            <span id="playbackTime">00:00:00</span>
+          </div>
+          <div class="playback-timeline">
+            <div class="timeline-track">
+              <div class="timeline-progress" id="timelineProgress"></div>
+              <div class="timeline-points" id="timelinePoints"></div>
+            </div>
+            <input type="range" id="playbackSlider" min="0" max="100" value="0">
+          </div>
+          <div class="playback-buttons">
+            <button class="playback-btn" id="btnPlaybackPrev">⏮</button>
+            <button class="playback-btn primary" id="btnPlaybackToggle">▶</button>
+            <button class="playback-btn" id="btnPlaybackNext">⏭</button>
+            <button class="playback-btn danger" id="btnPlaybackStop">⏹</button>
+            <select class="playback-speed" id="playbackSpeed">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+            </select>
+          </div>
+        </div>
+      </main>
+
+      <aside class="sidebar right-sidebar">
+        <div class="panel">
+          <h3>实时打卡记录</h3>
+          <div class="checkin-list" id="checkinList"></div>
+        </div>
+
+        <div class="panel">
+          <h3>异常上报</h3>
+          <div class="anomaly-list" id="anomalyList"></div>
+        </div>
+
+        <div class="panel">
+          <h3>选中人员信息</h3>
+          <div class="person-detail" id="personDetail">
+            <p class="empty">点击地图上的人员查看详情</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <div class="modal-overlay hidden" id="cameraModal">
+      <div class="modal camera-modal">
+        <div class="modal-header">
+          <h3 id="cameraModalTitle">监控画面</h3>
+          <button class="modal-close" id="closeCameraModal">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="video-container">
+            <img id="cameraFeed" alt="监控画面">
+            <div class="video-overlay">
+              <span class="recording-dot"></span>
+              <span class="recording-text">实时直播</span>
+              <span class="camera-info" id="cameraInfo"></span>
+            </div>
+          </div>
+          <div class="camera-controls">
+            <button class="control-btn">📷 截图</button>
+            <button class="control-btn">📹 录制</button>
+            <button class="control-btn">🔊 音频</button>
+            <button class="control-btn">⏺ 全屏</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

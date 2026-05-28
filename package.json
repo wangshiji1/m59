@@ -1,0 +1,20 @@
+{
+  "name": "park-patrol-visualization",
+  "version": "1.0.0",
+  "description": "园区巡更数字可视化平台",
+  "main": "server/server.js",
+  "scripts": {
+    "install:server": "cd server && npm install",
+    "install:client": "cd client && npm install",
+    "install:all": "npm run install:server && npm run install:client",
+    "server": "cd server && node server.js",
+    "client": "cd client && node server.js",
+    "start": "concurrently \"npm run server\" \"npm run client\""
+  },
+  "keywords": ["three.js", "iot", "visualization", "patrol"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
